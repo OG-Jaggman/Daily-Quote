@@ -5,96 +5,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <script src="/theme.js"></script>
-  <script src="/nav.js"></script>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main class="page-shell">
-    
-
-    <header class="topbar">
-      <a class="brand" href="/">
-        <img src="/logo.png" alt="daily-quote.today logo">
-        <span class="brand-text">
-          <strong>daily-quote.today</strong>
-          <span>A fresh quote every day</span>
-        </span>
-      </a>
-      <nav class="nav" aria-label="Main navigation" data-pages-nav>
-        <a href="/">Home</a>
-        <a class="secondary" href="/about.html">About</a>
-        <a class="secondary active" href="/time.html">Time</a>
-        <button class="theme-toggle" id="themeToggle" type="button" data-theme-toggle>Dark Mode</button>
-      </nav>
-    </header>
-
-    <section class="hero">
-      <article class="card quote-card">
-        <span class="eyebrow">Server Time (E.S.T.)</span>
-        <h1>Current Server Time (E.S.T.)</h1>
-        <div id="serverTime" class="quote">Loading...</div>
-        <div id="serverDate" class="meta">Loading date...</div>
-      </article>
-
-      <aside class="card logo-panel">
-        <img src="/logo.png" alt="daily-quote.today logo">
-        <p>This page only shows the current Server Time (E.S.T.).</p>
-      </aside>
+  <main class="site">
+    <h1>Current Server Time (E.S.T.)</h1>
+    <section class="quote-box">
+      <p id="serverTime">Loading...</p>
+      <p id="serverDate" class="meta">Loading date...</p>
     </section>
-
-    <p class="footer">daily-quote.today Server Time page.</p>
+    <nav class="main-links"><a class="button" href="/">Back to Daily Quote</a></nav>
   </main>
-
   <script>
     (function () {
-      function getTimeElement() {
-        return document.getElementById("serverTime") || document.getElementById("estTime");
-      }
-
-      function getDateElement() {
-        return document.getElementById("serverDate") || document.getElementById("estDate");
-      }
-
       function updateServerTime() {
-        var timeElement = getTimeElement();
-        var dateElement = getDateElement();
-
-        if (!timeElement || !dateElement) return;
-
+        var timeElement = document.getElementById("serverTime");
+        var dateElement = document.getElementById("serverDate");
         try {
           var now = new Date();
-          var timeText = new Intl.DateTimeFormat("en-US", {
+          timeElement.textContent = new Intl.DateTimeFormat("en-US", {
             timeZone: "America/New_York",
             hour: "numeric",
             minute: "2-digit",
             second: "2-digit",
             timeZoneName: "short"
           }).format(now);
-
-          var dateText = new Intl.DateTimeFormat("en-US", {
+          dateElement.textContent = new Intl.DateTimeFormat("en-US", {
             timeZone: "America/New_York",
             weekday: "long",
             year: "numeric",
             month: "long",
             day: "numeric"
           }).format(now);
-
-          timeElement.textContent = timeText;
-          dateElement.textContent = dateText;
         } catch (error) {
           timeElement.textContent = "Could not load time.";
           dateElement.textContent = "Please refresh the page.";
         }
       }
-
-      document.addEventListener("DOMContentLoaded", function () {
-        updateServerTime();
-        setInterval(updateServerTime, 1000);
-      });
+      updateServerTime();
+      setInterval(updateServerTime, 1000);
     })();
   </script>
 </body>
