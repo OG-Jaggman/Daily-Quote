@@ -13,7 +13,3 @@ A button in the top navigation switches between light mode and dark mode for vis
 The browser remembers the user's choice with localStorage*.
 
 *localStorage is only used for memory of light/dark mode preference. No other information is kept/stored. It is not shared with any other devices.
-
-## Notes
-
-This project will be abandoned and removed on January 1st of 2027 due to funding issues. If you would like to support this project to potentially keep it up/running, please visit https://daily-quote.today/shutdown.
