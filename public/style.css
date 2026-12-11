@@ -101,3 +101,196 @@ h1 {
     padding-top: 36px;
   }
 }
+
+
+/* Compatibility layout for the older supporting pages */
+.page-shell {
+  width: min(760px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 40px;
+}
+
+.announcement-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #666;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.announcement-bar a {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #2879bd;
+  box-shadow: none;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid #ddd;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.brand-text strong {
+  color: #444;
+  font-size: 14px;
+}
+
+.brand-text span {
+  color: #777;
+  font-size: 11px;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.nav a,
+.nav a.secondary,
+.nav a.active,
+.nav a[aria-current="page"] {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: #4caf50;
+  color: #fff;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.nav a:hover,
+.nav a.active:hover,
+.nav a[aria-current="page"]:hover {
+  background: #449d48;
+  color: #fff;
+  transform: none;
+}
+
+.theme-toggle {
+  padding: 7px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #444;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e7e7e7;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  backdrop-filter: none;
+}
+
+.card h1 {
+  margin: 8px 0 12px;
+  color: #444;
+  font-size: 22px;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.card h2 {
+  color: #444;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+
+.card .lead {
+  color: #444;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.logo-panel {
+  display: none;
+}
+
+.footer {
+  margin-top: 20px;
+  color: #777;
+  font-size: 12px;
+  text-align: center;
+}
+
+body.dark-mode,
+html.dark-mode body {
+  background: #171717;
+  color: #eee;
+}
+
+body.dark-mode .card,
+html.dark-mode .card {
+  border-color: #444;
+  background: #242424;
+}
+
+body.dark-mode .card h1,
+body.dark-mode .card h2,
+body.dark-mode .card .lead,
+html.dark-mode .card h1,
+html.dark-mode .card h2,
+html.dark-mode .card .lead {
+  color: #eee;
+}
+
+@media (max-width: 600px) {
+  .page-shell {
+    width: calc(100% - 24px);
+    padding-top: 16px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nav {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
