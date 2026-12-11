@@ -337,3 +337,9 @@ html.dark-mode .card .lead {
     min-height: 950px;
   }
 }
+
+
+/* Home-page links are generated from Pages.txt */
+#pageLinks {
+  margin-top: 0;
+}
