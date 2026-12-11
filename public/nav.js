@@ -96,7 +96,7 @@
   }
 
   function shouldUseSecondaryStyle(fileName) {
-    return fileName !== "index.html" && fileName !== "shutdown.html";
+    return fileName !== "index.html";
   }
 
   function renderNavigation(pages) {
