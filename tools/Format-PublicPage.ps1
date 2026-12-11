@@ -108,10 +108,7 @@ $html = @"
 </head>
 <body>
   <main class="page-shell">
-    <div class="announcement-bar" role="status">
-      <span>This website may permanently shut down on January 1, 2027 at 12:30 P.M. EST.</span>
-      <a href="/shutdown.html">Learn more</a>
-    </div>
+    
 
     <header class="topbar">
       <a class="brand" href="/">
@@ -125,7 +122,6 @@ $html = @"
         <a href="/">Home</a>
         <a class="secondary" href="/about.html">About</a>
         <a class="secondary" href="/time.html">Time</a>
-        <a href="/shutdown.html">Donate/Support</a>
         <button class="theme-toggle" id="themeToggle" type="button" data-theme-toggle>Dark Mode</button>
       </nav>
     </header>
