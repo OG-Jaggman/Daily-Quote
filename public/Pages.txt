@@ -1,9 +1,13 @@
-# Each line below adds one page to the navigation bar.
+# Each listed page appears as a button on the Daily Quote home page.
+# The same list is also used by the site's generated navigation.
+# Add, remove, or reorder entries here to control the home page buttons.
 # Format:
-# File name = "something.html" Title = "Something"
+# File name = "something.html" Title = "Button label"
 
-File name = "index.html" Title = "Home"
-File name = "submit.html" Title = "Quote Submission"
-File name = "about.html" Title = "About"
-File name = "time.html" Title = "Time"
-File name = "note.html" Title = "Note From Creator"
+File name = "submit.html" Title = "Submit Your Quote"
+File name = "about.html" Title = "View About"
+File name = "time.html" Title = "View Time"
+File name = "note.html" Title = "View Notes"
+File name = "status.html" Title = "View Server Status (For Maintenance)"
+File name = "credits.html" Title = "View Credits"
+File name = "projects.html" Title = "View Other Projects/Pages"
