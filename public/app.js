@@ -52,7 +52,11 @@ async function loadQuote() {
       author = typeof scheduled.author === "string" ? scheduled.author.trim() : "";
       quoteType = "scheduled";
     } else {
-      const manual = data.manualQuote;
+      // Once a scheduled quote has ended, behave as though manualQuote
+      // has been reset to null and resume automatic daily quotes.
+      const scheduleHasEnded = scheduledIsValid && now >= scheduledEnd;
+      const manual = scheduleHasEnded ? null : data.manualQuote;
+
       if (manual && typeof manual.quote === "string" && manual.quote.trim()) {
         quote = manual.quote.trim();
         author = typeof manual.author === "string" ? manual.author.trim() : "";
