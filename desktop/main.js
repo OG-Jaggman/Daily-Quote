@@ -1,4 +1,5 @@
 const { app, BrowserWindow, Menu, dialog, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const http = require("node:http");
@@ -12,6 +13,7 @@ const PORT = 0;
 let server;
 let mainWindow;
 let localUrl;
+let updateCheckTimer;
 
 function mimeType(file) {
   const ext = path.extname(file).toLowerCase();
@@ -139,6 +141,50 @@ async function updateApp() {
   }
 }
 
+function setupAutoUpdates() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on("checking-for-update", () => {
+    console.log("Checking for Daily Quote app updates...");
+  });
+  autoUpdater.on("update-available", info => {
+    dialog.showMessageBox(mainWindow, {
+      type: "info",
+      buttons: ["OK"],
+      message: "A Daily Quote app update is available",
+      detail: `Version ${info.version} is downloading in the background. You can keep using Daily Quote.`
+    });
+  });
+  autoUpdater.on("update-not-available", () => {
+    console.log("Daily Quote is up to date.");
+  });
+  autoUpdater.on("error", error => {
+    console.error("Daily Quote auto-update error:", error);
+  });
+  autoUpdater.on("update-downloaded", async info => {
+    const choice = await dialog.showMessageBox(mainWindow, {
+      type: "info",
+      buttons: ["Restart and install", "Later"],
+      defaultId: 0,
+      cancelId: 1,
+      message: "Daily Quote is ready to update",
+      detail: `Version ${info.version} has been downloaded. Restart the app to install it.`
+    });
+    if (choice.response === 0) autoUpdater.quitAndInstall();
+  });
+
+  const check = () => autoUpdater.checkForUpdates().catch(error => {
+    console.error("Could not check for Daily Quote app updates:", error);
+  });
+
+  // Check shortly after launch, then every four hours.
+  setTimeout(check, 15000);
+  updateCheckTimer = setInterval(check, 4 * 60 * 60 * 1000);
+}
+
 async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 900, height: 760, minWidth: 420, minHeight: 560,
@@ -185,7 +231,7 @@ async function createWindow() {
 
 app.whenReady().then(createWindow);
 app.on("window-all-closed", () => {
-  if (server) server.close();
+  if (updateCheckTimer) clearInterval(updateCheckTimer);\n  if (server) server.close();
   if (process.platform !== "darwin") app.quit();
 });
 app.on("activate", () => {
