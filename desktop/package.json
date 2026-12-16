@@ -7,11 +7,13 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis"
+    "dist:win": "npm run prepare-icon && electron-builder --win nsis",
+    "prepare-icon": "node prepare-icon.js"
   },
   "devDependencies": {
     "electron": "^34.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "png-to-ico": "^2.1.8"
   },
   "build": {
     "appId": "today.dailyquote.desktop",
@@ -33,7 +35,7 @@
         }
       ],
       "artifactName": "Daily-Quote-Setup.exe",
-      "icon": "../public/favicon.ico"
+      "icon": "daily-quote.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -43,7 +45,7 @@
     },
     "extraResources": [
       {
-        "from": "../public/favicon.ico",
+        "from": "daily-quote.ico",
         "to": "favicon.ico"
       }
     ]
