@@ -107,10 +107,58 @@ async function syncRepository() {
     if (!remaining.length && folder !== SITE_DIR) await fs.rmdir(folder).catch(() => {});
   }
   await prune(SITE_DIR);
+  const websiteVersion = files
+    .map(file => `${file.path}:${file.sha}`)
+    .sort()
+    .join("\\n");
+  const versionHash = require("node:crypto").createHash("sha256").update(websiteVersion).digest("hex");
   await fs.writeFile(path.join(SITE_DIR, ".repository-sync.json"), JSON.stringify({
-    branch: BRANCH, syncedAt: new Date().toISOString(), commit: tree.sha || null
+    branch: BRANCH, syncedAt: new Date().toISOString(), websiteVersion: versionHash
   }, null, 2));
   return files.length;
+}
+
+let checkingWebsite = false;
+async function checkForWebsiteUpdates() {
+  if (checkingWebsite) return;
+  checkingWebsite = true;
+  try {
+    const api = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+    const response = await fetch(api, {
+      headers: { "Accept": "application/vnd.github+json", "User-Agent": "Daily-Quote-Desktop" }
+    });
+    if (!response.ok) throw new Error(`GitHub returned HTTP ${response.status}`);
+    const tree = await response.json();
+    if (!Array.isArray(tree.tree)) throw new Error("GitHub repository tree was not returned.");
+
+    const files = tree.tree.filter(item =>
+      item.type === "blob" &&
+      item.path.startsWith("public/") &&
+      !item.path.slice("public/".length).split("/").some(part => part.startsWith("."))
+    );
+    const websiteVersion = files
+      .map(file => `${file.path}:${file.sha}`)
+      .sort()
+      .join("\\n");
+    const versionHash = require("node:crypto").createHash("sha256").update(websiteVersion).digest("hex");
+
+    let cached = {};
+    try {
+      cached = JSON.parse(await fs.readFile(path.join(SITE_DIR, ".repository-sync.json"), "utf8"));
+    } catch {}
+    if (cached.websiteVersion === versionHash) return;
+
+    console.log("A website update was found. Downloading the latest Daily Quote files...");
+    await syncRepository();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      await mainWindow.loadURL(localUrl);
+      console.log("Daily Quote website updated.");
+    }
+  } catch (error) {
+    console.error("Could not check for Daily Quote website updates:", error);
+  } finally {
+    checkingWebsite = false;
+  }
 }
 
 async function showConnectionError(error) {
@@ -227,6 +275,11 @@ async function createWindow() {
     }
   }
   await mainWindow.loadURL(localUrl);
+
+  // Check only website assets every five minutes. The installed Electron app
+  // and its settings are not touched by these website-only updates.
+  if (updateCheckTimer) clearInterval(updateCheckTimer);
+  updateCheckTimer = setInterval(checkForWebsiteUpdates, 5 * 60 * 1000);
 }
 
 app.whenReady().then(createWindow);
