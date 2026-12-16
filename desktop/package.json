@@ -1,0 +1,44 @@
+{
+  "name": "daily-quote-desktop",
+  "version": "1.0.0",
+  "description": "Daily Quote desktop app powered by the OG-Jaggman/Daily-Quote GitHub repository",
+  "main": "main.js",
+  "author": "Daily Quote",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "today.dailyquote.desktop",
+    "productName": "Daily Quote",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Daily-Quote-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
