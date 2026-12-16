@@ -343,3 +343,9 @@ html.dark-mode .card .lead {
 #pageLinks {
   margin-top: 0;
 }
+
+
+/* Windows desktop app download */
+.desktop-download {
+  margin-top: 22px;
+}
