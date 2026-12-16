@@ -257,6 +257,12 @@ async function createWindow() {
   Menu.setApplicationMenu(menu);
 
   await startLocalServer();
+
+  // Keep checking even if GitHub is unavailable during startup; the app can
+  // update its cached website later when the connection comes back.
+  if (updateCheckTimer) clearInterval(updateCheckTimer);
+  updateCheckTimer = setInterval(checkForWebsiteUpdates, 5 * 60 * 1000);
+
   try {
     await syncRepository();
   } catch (error) {
@@ -275,11 +281,6 @@ async function createWindow() {
     }
   }
   await mainWindow.loadURL(localUrl);
-
-  // Check only website assets every five minutes. The installed Electron app
-  // and its settings are not touched by these website-only updates.
-  if (updateCheckTimer) clearInterval(updateCheckTimer);
-  updateCheckTimer = setInterval(checkForWebsiteUpdates, 5 * 60 * 1000);
 }
 
 app.whenReady().then(createWindow);
