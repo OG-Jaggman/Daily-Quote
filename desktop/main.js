@@ -143,6 +143,7 @@ async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 900, height: 760, minWidth: 420, minHeight: 560,
     title: "Daily Quote",
+    icon: process.platform === "win32" ? path.join(process.resourcesPath, "favicon.ico") : undefined,
     backgroundColor: "#f8f8f8",
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
