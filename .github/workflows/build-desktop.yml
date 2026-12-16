@@ -1,0 +1,45 @@
+name: Build Daily Quote Windows Installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "public/**"
+      - ".github/workflows/build-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm run dist:win
+
+      - name: Publish rolling Windows installer
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          name: Daily Quote for Windows
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: desktop/dist/Daily-Quote-Setup.exe
