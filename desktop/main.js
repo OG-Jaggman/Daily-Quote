@@ -285,7 +285,8 @@ async function createWindow() {
 
 app.whenReady().then(createWindow);
 app.on("window-all-closed", () => {
-  if (updateCheckTimer) clearInterval(updateCheckTimer);\n  if (server) server.close();
+  if (updateCheckTimer) clearInterval(updateCheckTimer);
+  if (server) server.close();
   if (process.platform !== "darwin") app.quit();
 });
 app.on("activate", () => {
