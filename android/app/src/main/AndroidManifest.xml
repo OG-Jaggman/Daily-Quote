@@ -5,7 +5,7 @@
         android:label="Daily Quote"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:theme="@android:style/Theme.Material.Light"
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
