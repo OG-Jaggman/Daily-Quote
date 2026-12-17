@@ -3,8 +3,8 @@
     <application
         android:allowBackup="true"
         android:label="Daily Quote"
-        android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.Material.Light"
         android:usesCleartextTraffic="false">
         <activity
