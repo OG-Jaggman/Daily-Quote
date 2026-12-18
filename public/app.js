@@ -77,6 +77,12 @@ async function loadQuote() {
     }
 
     quoteEl.textContent = author ? `${quote} — ${author}` : quote;
+    fetch("/api/quote-history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: today, quote, author, type: quoteType })
+    }).catch(function () {});
+
     if (dateEl) {
       dateEl.textContent = quoteType === "scheduled"
         ? "Special quote"
