@@ -1,6 +1,4 @@
 {
-  "manualQuote": null,
-  "scheduledManualQuote": null,
   "quotes": [
     {
       "quote": "The best way to predict the future is to create it.",
@@ -61,6 +59,26 @@
     {
       "quote": "You can never step forward if you keep turning to what you left behind.",
       "author": "Unknown"
+    },
+    {
+      "quote": "This is my pet duck Adam going for is first swim",
+      "author": "Adams Owner"
+    },
+    {
+      "quote": "\"Nothing is impossible, for the word impossible is I'm Possible\"",
+      "author": "Audrey Hepburn"
+    },
+    {
+      "quote": "Today's the day to gain the courage to do things",
+      "author": "Me"
+    },
+    {
+      "quote": "\"you can never step forward if you keep turning to what you left behind.\"",
+      "author": "Sonic T. Hedgehog"
+    },
+    {
+      "quote": "What are your adjectives",
+      "author": "Drew Erickson"
     }
   ]
 }
