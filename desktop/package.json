@@ -1,6 +1,6 @@
 {
   "name": "daily-quote-desktop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Daily Quote desktop app powered by the OG-Jaggman/Daily-Quote GitHub repository",
   "main": "main.js",
   "author": "Daily Quote",
@@ -29,9 +29,7 @@
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
+          "arch": ["x64"]
         }
       ],
       "artifactName": "Daily-Quote-Setup.exe",
@@ -47,12 +45,6 @@
       {
         "from": "daily-quote.ico",
         "to": "favicon.ico"
-      }
-    ],
-    "publish": [
-      {
-        "provider": "generic",
-        "url": "https://github.com/OG-Jaggman/Daily-Quote/releases/download/desktop-latest/"
       }
     ]
   },
