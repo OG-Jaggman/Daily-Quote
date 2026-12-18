@@ -5,5 +5,11 @@
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "QUOTE_HISTORY",
+      "id": "229e028d2ca3476aa1b478ee0fc06ab0"
+    }
+  ]
 }
