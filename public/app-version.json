@@ -1,11 +1,11 @@
 {
   "windows": {
-    "version": "2.1.0",
+    "version": "1.1.0",
     "downloadUrl": "https://github.com/OG-Jaggman/Daily-Quote/releases/download/desktop-latest/Daily-Quote-Setup.exe"
   },
   "android": {
     "versionCode": 2,
-    "versionName": "2.1.0",
+    "versionName": "1.1.0",
     "downloadUrl": "https://github.com/OG-Jaggman/Daily-Quote/releases/download/android-latest/app-debug.apk"
   }
 }
