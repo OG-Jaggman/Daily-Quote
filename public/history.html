@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Quote History - Daily Quote</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .history-item { margin: 0 0 12px; padding: 13px; background: #fff; border-radius: 5px; box-shadow: 0 1px 4px rgba(0,0,0,.12); text-align: left; }
+    .history-date { margin: 0 0 7px; color: #4caf50; font-size: 12px; font-weight: bold; }
+    .history-quote { margin: 0; font-size: 15px; line-height: 1.4; }
+    .history-author { margin: 7px 0 0; color: #777; font-size: 12px; }
+    .history-type { color: #777; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <h1>Quote History</h1>
+    <p class="submit-note" id="historyStatus">Loading saved quotes...</p>
+    <div id="historyList"></div>
+    <a class="button" href="/">Back to Daily Quote</a>
+  </main>
+  <script>
+    (async function () {
+      const status = document.getElementById("historyStatus");
+      const list = document.getElementById("historyList");
+      try {
+        const response = await fetch("/api/quote-history", { cache: "no-store" });
+        if (!response.ok) throw new Error("History is currently unavailable.");
+        const data = await response.json();
+        const records = Array.isArray(data.records) ? data.records : [];
+        status.textContent = records.length ? records.length + " saved quote(s)" : "No quotes have been recorded yet. Today's quote will appear after someone visits the homepage.";
+        records.forEach(function (record) {
+          const item = document.createElement("section");
+          item.className = "history-item";
+          const date = document.createElement("p");
+          date.className = "history-date";
+          date.textContent = record.date;
+          const quote = document.createElement("p");
+          quote.className = "history-quote";
+          quote.textContent = record.quote;
+          item.append(date, quote);
+          if (record.author) {
+            const author = document.createElement("p");
+            author.className = "history-author";
+            author.textContent = "— " + record.author;
+            item.appendChild(author);
+          }
+          const type = document.createElement("p");
+          type.className = "history-type";
+          type.textContent = record.type === "daily" ? "Daily quote" : record.type === "manual" ? "Manual quote" : "Special quote";
+          item.appendChild(type);
+          list.appendChild(item);
+        });
+      } catch (error) {
+        status.textContent = error.message || "Could not load quote history.";
+      }
+    })();
+  </script>
+</body>
+</html>
