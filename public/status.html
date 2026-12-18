@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>Server Status | Daily Quote</title>
+  <title>Server Status &amp; Time | Daily Quote</title>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -9,9 +9,98 @@
 </head>
 <body>
   <main class="site">
-    <h1>Server Status</h1>
-    <section class="quote-box"><p>If you can read this, that means the server is running :)</p></section>
-    <nav class="main-links"><a class="button" href="/">Back to Daily Quote</a></nav>
+    <h1>Server Status &amp; Time</h1>
+
+    <section class="quote-box">
+      <p><strong>Server Time (Eastern)</strong></p>
+      <p id="serverTime">Checking server time...</p>
+      <p id="serverDate" class="meta">Please wait.</p>
+    </section>
+
+    <section class="quote-box">
+      <p><strong>Current Versions</strong></p>
+      <p id="windowsVersion">Windows: Loading...</p>
+      <p id="androidVersion">Android: Loading...</p>
+    </section>
+
+    <section class="quote-box">
+      <p id="serverStatus">Checking server status...</p>
+    </section>
+
+    <nav class="main-links">
+      <a class="button" href="/">Back to Daily Quote</a>
+    </nav>
   </main>
+
+  <script>
+    (function () {
+      var serverTime = document.getElementById("serverTime");
+      var serverDate = document.getElementById("serverDate");
+      var serverStatus = document.getElementById("serverStatus");
+      var serverTimestamp = null;
+
+      function renderTime() {
+        if (serverTimestamp === null) return;
+        var now = new Date(serverTimestamp);
+        serverTime.textContent = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          hour: "numeric",
+          minute: "2-digit",
+          second: "2-digit",
+          timeZoneName: "short"
+        }).format(now);
+        serverDate.textContent = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        }).format(now);
+      }
+
+      async function checkServer() {
+        try {
+          var response = await fetch("/", { method: "HEAD", cache: "no-store" });
+          var dateHeader = response.headers.get("Date");
+          if (!response.ok || !dateHeader) throw new Error("Server time unavailable");
+          serverTimestamp = new Date(dateHeader).getTime();
+          if (!Number.isFinite(serverTimestamp)) throw new Error("Invalid server time");
+          renderTime();
+          serverStatus.textContent = "Website server: Online";
+          serverStatus.style.color = "#2e7d32";
+        } catch (error) {
+          serverStatus.textContent = "Website server: Could not verify";
+          serverStatus.style.color = "#b3261e";
+          serverTime.textContent = "Unavailable";
+          serverDate.textContent = "Refresh to try again.";
+        }
+      }
+
+      async function loadVersions() {
+        var windowsVersion = document.getElementById("windowsVersion");
+        var androidVersion = document.getElementById("androidVersion");
+        try {
+          var response = await fetch("/app-version.json", { cache: "no-store" });
+          if (!response.ok) throw new Error("Version information unavailable");
+          var versions = await response.json();
+          windowsVersion.textContent = "Windows: " + (versions.windows?.version || "Unknown");
+          androidVersion.textContent = "Android: " + (versions.android?.versionName || "Unknown");
+        } catch (error) {
+          windowsVersion.textContent = "Windows: Unavailable";
+          androidVersion.textContent = "Android: Unavailable";
+        }
+      }
+
+      checkServer();
+      loadVersions();
+      setInterval(function () {
+        if (serverTimestamp !== null) {
+          serverTimestamp += 1000;
+          renderTime();
+        }
+      }, 1000);
+      setInterval(checkServer, 30000);
+    })();
+  </script>
 </body>
 </html>
