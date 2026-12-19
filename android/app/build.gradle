@@ -14,3 +14,21 @@ android {
         versionName '1.1.0'
     }
 }
+
+
+// Decode the repository's existing website icon into an Android drawable at build time.
+def generatedIconRes = layout.buildDirectory.dir("generated/dailyQuoteIcon/res")
+def generateDailyQuoteIcon = tasks.register("generateDailyQuoteIcon") {
+    outputs.file(generatedIconRes.map { it.file("drawable-nodpi/daily_quote_icon.png") })
+    doLast {
+        def output = generatedIconRes.get().file("drawable-nodpi/daily_quote_icon.png").asFile
+        output.parentFile.mkdirs()
+        output.bytes = java.util.Base64.decoder.decode(
+            file("../launcher-icon.png.base64").text.trim()
+        )
+    }
+}
+android.sourceSets.main.res.srcDir(generatedIconRes)
+tasks.named("preBuild").configure {
+    dependsOn(generateDailyQuoteIcon)
+}
