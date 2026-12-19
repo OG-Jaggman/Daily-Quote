@@ -6,17 +6,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="/style.css">
   <style>
+    .history-controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+    .history-filter { flex: 1; min-width: 120px; border: 1px solid #4caf50; border-radius: 5px; padding: 9px 12px; background: white; color: #333; cursor: pointer; }
+    .history-filter.active { background: #4caf50; color: white; }
     .history-item { margin: 0 0 12px; padding: 13px; background: #fff; border-radius: 5px; box-shadow: 0 1px 4px rgba(0,0,0,.12); text-align: left; }
+    .history-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .history-date { margin: 0 0 7px; color: #4caf50; font-size: 12px; font-weight: bold; }
     .history-quote { margin: 0; font-size: 15px; line-height: 1.4; }
     .history-author { margin: 7px 0 0; color: #777; font-size: 12px; }
-    .history-type { color: #777; font-size: 11px; }
+    .history-type { margin-bottom: 0; color: #777; font-size: 11px; }
+    .favorite-button { flex: 0 0 auto; border: 1px solid #ddd; border-radius: 5px; padding: 7px 10px; background: #fff; color: #555; cursor: pointer; font-size: 14px; }
+    .favorite-button[aria-pressed="true"] { color: #b77900; border-color: #e5b94c; background: #fff8df; }
+    .empty-favorites { padding: 14px; color: #777; text-align: center; }
   </style>
 </head>
 <body>
   <main class="page-shell">
     <h1>Quote History</h1>
     <p class="submit-note" id="historyStatus">Loading saved quotes...</p>
+    <div class="history-controls" aria-label="History filters">
+      <button class="history-filter active" id="allFilter" type="button">All quotes</button>
+      <button class="history-filter" id="favoritesFilter" type="button">★ Favorites</button>
+    </div>
     <div id="historyList"></div>
     <a class="button" href="/">Back to Daily Quote</a>
   </main>
@@ -24,22 +35,72 @@
     (async function () {
       const status = document.getElementById("historyStatus");
       const list = document.getElementById("historyList");
-      try {
-        const response = await fetch("/api/quote-history", { cache: "no-store" });
-        if (!response.ok) throw new Error("History is currently unavailable.");
-        const data = await response.json();
-        const records = Array.isArray(data.records) ? data.records : [];
-        status.textContent = records.length ? records.length + " saved quote(s)" : "No quotes have been recorded yet. Today's quote will appear after someone visits the homepage.";
-        records.forEach(function (record) {
+      const allFilter = document.getElementById("allFilter");
+      const favoritesFilter = document.getElementById("favoritesFilter");
+      const STORAGE_KEY = "dailyQuoteFavorites";
+      let records = [];
+      let favorites = loadFavorites();
+      let showingFavorites = false;
+
+      function loadFavorites() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return new Set(Array.isArray(saved) ? saved : []);
+        } catch {
+          return new Set();
+        }
+      }
+
+      function saveFavorites() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favorites)));
+      }
+
+      function recordId(record) {
+        return record.date;
+      }
+
+      function render() {
+        list.replaceChildren();
+        allFilter.classList.toggle("active", !showingFavorites);
+        favoritesFilter.classList.toggle("active", showingFavorites);
+        const visible = records.filter(record => !showingFavorites || favorites.has(recordId(record)));
+        if (!visible.length) {
+          const empty = document.createElement("p");
+          empty.className = "empty-favorites";
+          empty.textContent = showingFavorites
+            ? "No favorites yet. Press the star on any quote to save it here."
+            : "No quotes have been recorded yet. Today's quote will appear after someone visits the homepage.";
+          list.appendChild(empty);
+          return;
+        }
+
+        visible.forEach(function (record) {
           const item = document.createElement("section");
           item.className = "history-item";
+          const top = document.createElement("div");
+          top.className = "history-top";
           const date = document.createElement("p");
           date.className = "history-date";
           date.textContent = record.date;
+          const favorite = document.createElement("button");
+          const isFavorite = favorites.has(recordId(record));
+          favorite.className = "favorite-button";
+          favorite.type = "button";
+          favorite.textContent = isFavorite ? "★ Favorited" : "☆ Favorite";
+          favorite.setAttribute("aria-pressed", String(isFavorite));
+          favorite.setAttribute("aria-label", (isFavorite ? "Remove favorite for " : "Favorite ") + record.date);
+          favorite.addEventListener("click", function () {
+            if (favorites.has(recordId(record))) favorites.delete(recordId(record));
+            else favorites.add(recordId(record));
+            saveFavorites();
+            render();
+          });
+          top.append(date, favorite);
+
           const quote = document.createElement("p");
           quote.className = "history-quote";
           quote.textContent = record.quote;
-          item.append(date, quote);
+          item.append(top, quote);
           if (record.author) {
             const author = document.createElement("p");
             author.className = "history-author";
@@ -52,6 +113,24 @@
           item.appendChild(type);
           list.appendChild(item);
         });
+      }
+
+      allFilter.addEventListener("click", function () {
+        showingFavorites = false;
+        render();
+      });
+      favoritesFilter.addEventListener("click", function () {
+        showingFavorites = true;
+        render();
+      });
+
+      try {
+        const response = await fetch("/api/quote-history", { cache: "no-store" });
+        if (!response.ok) throw new Error("History is currently unavailable.");
+        const data = await response.json();
+        records = Array.isArray(data.records) ? data.records : [];
+        status.textContent = records.length + " saved quote(s) · " + favorites.size + " favorite(s)";
+        render();
       } catch (error) {
         status.textContent = error.message || "Could not load quote history.";
       }
