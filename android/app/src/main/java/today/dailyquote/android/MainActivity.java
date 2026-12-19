@@ -98,14 +98,14 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) webView.restoreState(savedInstanceState);
         else webView.loadUrl(HOME_URL);
 
-        checkForRequiredUpdate();
+        checkForUpdates(false);
     }
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private void checkForRequiredUpdate() {
+    private void checkForUpdates(boolean manual) {
         new Thread(() -> {
             HttpURLConnection connection = null;
             try {
@@ -129,6 +129,9 @@ public class MainActivity extends Activity {
 
                 if (latestCode > installedCode) {
                     runOnUiThread(() -> showRequiredUpdate(latestName, downloadUrl));
+                } else if (manual) {
+                    runOnUiThread(() -> Toast.makeText(this,
+                        "You're using the latest version of Daily Quote.", Toast.LENGTH_LONG).show());
                 }
             } catch (Exception error) {
                 runOnUiThread(() -> Toast.makeText(this,
@@ -233,6 +236,7 @@ public class MainActivity extends Activity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         menu.add("Refresh").setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
+        menu.add("Check for Updates").setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
         menu.add("Open Daily Quote Website").setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
         menu.add("Open GitHub Repository").setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
         return true;
@@ -242,6 +246,7 @@ public class MainActivity extends Activity {
     public boolean onOptionsItemSelected(MenuItem item) {
         String title = item.getTitle().toString();
         if ("Refresh".equals(title)) { webView.reload(); return true; }
+        if ("Check for Updates".equals(title)) { checkForUpdates(true); return true; }
         if ("Open Daily Quote Website".equals(title)) { openExternal(HOME_URL); return true; }
         if ("Open GitHub Repository".equals(title)) {
             openExternal("https://github.com/OG-Jaggman/Daily-Quote");
