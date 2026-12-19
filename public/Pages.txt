@@ -5,6 +5,7 @@
 # File name = "something.html" Title = "Button label"
 
 File name = "submit.html" Title = "Submit Your Quote"
+File name = "suggestions.html" Title = "Suggestion Box"
 File name = "about.html" Title = "View About"
 File name = "history.html" Title = "Quote History"
 File name = "note.html" Title = "View Notes"
