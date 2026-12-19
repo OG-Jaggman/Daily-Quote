@@ -4,8 +4,8 @@
     "downloadUrl": "https://github.com/OG-Jaggman/Daily-Quote/releases/download/desktop-latest/Daily-Quote-Setup.exe"
   },
   "android": {
-    "versionCode": 2,
-    "versionName": "1.1.0",
+    "versionCode": 3,
+    "versionName": "1.1.1",
     "downloadUrl": "https://github.com/OG-Jaggman/Daily-Quote/releases/download/android-latest/app-debug.apk"
   }
 }
